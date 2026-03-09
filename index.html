@@ -97,7 +97,110 @@
   .monnett-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; padding: 2px 8px; border-radius: 10px; background: rgba(107,181,255,0.12); color: var(--accent2); border: 1px solid rgba(107,181,255,0.25); font-weight: 500; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   .platform-card { animation: fadeIn 0.15s ease both; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 640px) {
+    body { height: 100dvh; }
+
+    /* Header: compact, hide subtitle */
+    header { padding: 0 14px; height: 46px; }
+    .logo-sub { display: none; }
+    .logo-text { font-size: 15px; }
+    .logo-mark { width: 24px; height: 24px; }
+    .header-stats { gap: 14px; }
+    .stat-num { font-size: 13px; }
+    .stat-label { font-size: 9px; }
+
+    /* Main: vertical stack, sidebar hidden by default */
+    .main { flex-direction: column; position: relative; }
+
+    /* Sidebar becomes a full-screen overlay panel */
+    .sidebar {
+      position: fixed;
+      inset: 0;
+      bottom: 56px;
+      width: 100%;
+      z-index: 800;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar.mobile-open { transform: translateX(0); }
+
+    /* List panel — full screen overlay */
+    .mobile-list-panel {
+      position: fixed;
+      inset: 46px 0 56px 0;
+      background: var(--surface);
+      z-index: 700;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    .mobile-list-panel.mobile-open { transform: translateX(0); }
+
+    /* Map fills whole remaining space */
+    .map-wrap { flex: 1; height: calc(100dvh - 46px - 56px); }
+
+    /* View toggle — hide on mobile (replaced by bottom nav) */
+    .view-toggle { display: none; }
+
+    /* Detail panel — taller on mobile */
+    .detail-panel { max-height: 200px; bottom: 56px; padding: 14px 16px 20px; }
+    .detail-name { font-size: 16px; }
+    .detail-desc { font-size: 12px; }
+
+    /* Bottom navigation bar */
+    .mobile-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 56px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 900;
+    }
+    .mobile-nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-body);
+      font-size: 10px;
+      cursor: pointer;
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-nav-btn svg { width: 18px; height: 18px; }
+    .mobile-nav-btn.active { color: var(--accent); }
+
+    /* Sidebar filter layout tweaks */
+    .sidebar-filters { overflow-y: auto; max-height: calc(100dvh - 46px - 56px - 44px); }
+    .cat-filters { gap: 6px; }
+    .cat-chip { font-size: 12px; padding: 6px 11px; }
+    input[type="text"] { font-size: 16px; } /* prevents iOS zoom */
+    select { font-size: 16px; }
+
+    /* Overlay pill — move up from bottom nav */
+    .map-overlay { bottom: 68px; }
+
+    /* Grid on mobile: single column */
+    #grid-container { grid-template-columns: 1fr !important; padding: 0; }
+    #grid-view { padding: 12px !important; }
+  }
+
+  /* Show mobile nav only on mobile */
+  .mobile-nav { display: none; }
+  .mobile-list-panel { display: none; }
 </style>
+
 </head>
 <body>
 
@@ -173,6 +276,32 @@
     </div>
   </div>
 </div>
+
+<!-- Mobile: separate list panel -->
+<div class="mobile-list-panel" id="mobile-list-panel">
+  <div class="result-count" id="mobile-result-count">— platforms</div>
+  <div class="platform-list" id="mobile-platform-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="mobile-nav">
+  <button class="mobile-nav-btn active" id="mnav-map" onclick="mobileNav('map')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="6.5" r="3"/><path d="M8 2C5.2 2 3 4.2 3 7c0 3.5 5 9 5 9s5-5.5 5-9c0-2.8-2.2-5-5-5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Map
+  </button>
+  <button class="mobile-nav-btn" id="mnav-list" onclick="mobileNav('list')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h6" stroke-linecap="round"/></svg>
+    List
+  </button>
+  <button class="mobile-nav-btn" id="mnav-grid" onclick="mobileNav('grid')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+    Grid
+  </button>
+  <button class="mobile-nav-btn" id="mnav-filter" onclick="mobileNav('filter')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M4 8h8M6 12h4" stroke-linecap="round"/></svg>
+    Filter
+  </button>
+</nav>
 
 <script>
 const PLATFORMS = [
@@ -608,6 +737,104 @@ buildCatFilters();
 buildCountrySelect();
 renderList();
 initMap();
+
+// ── Mobile nav ──
+const isMobile = () => window.innerWidth <= 640;
+let mobileView = 'map';
+
+function mobileNav(view) {
+  if (!isMobile()) return;
+  mobileView = view;
+
+  // Update nav buttons
+  ['map','list','grid','filter'].forEach(v => {
+    document.getElementById('mnav-' + v).classList.toggle('active', v === view);
+  });
+
+  const sidebar = document.querySelector('.sidebar');
+  const listPanel = document.getElementById('mobile-list-panel');
+  const gridView = document.getElementById('grid-view');
+  const detailPanel = document.getElementById('detail-panel');
+
+  // Reset all panels
+  sidebar.classList.remove('mobile-open');
+  listPanel.classList.remove('mobile-open');
+  gridView.style.display = 'none';
+
+  if (view === 'map') {
+    // Just show map, nothing extra
+  } else if (view === 'list') {
+    listPanel.classList.add('mobile-open');
+    syncMobileList();
+  } else if (view === 'grid') {
+    gridView.style.display = 'block';
+    gridView.style.bottom = '56px';
+    renderGrid();
+  } else if (view === 'filter') {
+    sidebar.classList.add('mobile-open');
+  }
+}
+
+function syncMobileList() {
+  const filtered = getFiltered();
+  const mobileList = document.getElementById('mobile-platform-list');
+  const mobileCount = document.getElementById('mobile-result-count');
+  mobileCount.textContent = `${filtered.length} platform${filtered.length!==1?'s':''}`;
+  if (!filtered.length) { mobileList.innerHTML = `<div class="list-empty">No platforms match your filters.</div>`; return; }
+  mobileList.innerHTML = filtered.map((p, i) => {
+    const color = CAT_COLORS[p.cat] || '#c8f564';
+    const dot = p.monnett ? `<span style="color:#6bb5ff;font-size:10px;margin-right:2px;">✦</span>` : '';
+    const safeName = p.name.replace(/'/g,"\\'");
+    return `<div class="platform-card" style="animation-delay:${Math.min(i*8,200)}ms" onclick="mobileCardClick('${safeName}')">
+      <div class="card-top"><div class="card-name">${dot}${p.name}</div><div class="card-flag">${p.flag}</div></div>
+      <div class="card-cat" style="color:${color}">${p.cat} · ${p.country}</div>
+      <div class="card-desc">${p.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+function mobileCardClick(name) {
+  const p = PLATFORMS.find(x => x.name === name);
+  if (!p) return;
+  showDetail(p);
+  mobileNav('map');
+  setTimeout(() => {
+    map.setView([p.lat, p.lng], Math.max(map.getZoom(), 6), {animate: true});
+    const entry = mapMarkers.find(m => m.platform.name === p.name);
+    if (entry) entry.marker.openPopup();
+  }, 320);
+}
+
+// On mobile, close filter panel after reset
+const origReset = resetFilters;
+window.resetFilters = function() {
+  origReset();
+  if (isMobile()) mobileNav('map');
+};
+
+// Re-sync mobile list when filters change
+const origUpdate = update;
+window.update = function() {
+  origUpdate();
+  if (isMobile() && mobileView === 'list') syncMobileList();
+};
+
+// Show mobile nav on mobile
+function checkMobile() {
+  const nav = document.querySelector('.mobile-nav');
+  const mobileListPanel = document.getElementById('mobile-list-panel');
+  if (isMobile()) {
+    nav.style.display = 'flex';
+    mobileListPanel.style.display = 'flex';
+    mobileListPanel.style.flexDirection = 'column';
+  } else {
+    nav.style.display = 'none';
+    mobileListPanel.style.display = 'none';
+    document.querySelector('.sidebar').classList.remove('mobile-open');
+  }
+}
+checkMobile();
+window.addEventListener('resize', checkMobile);
 </script>
 </body>
 </html>
